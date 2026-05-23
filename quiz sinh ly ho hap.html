@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Sinh Lý Hô Hấp</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf2;
+    --muted: #8b8fa8;
+    --accent: #5b8af0;
+    --accent2: #7c63f5;
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.1);
+    --green-border: rgba(52,211,153,0.35);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.1);
+    --red-border: rgba(248,113,113,0.35);
+    --yellow: #fbbf24;
+    --yellow-bg: rgba(251,191,36,0.1);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Be Vietnam Pro',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.6;
+  }
+
+  /* ── HEADER ── */
+  .app-header{
+    background:linear-gradient(135deg,#1a1d27 0%,#13162a 100%);
+    border-bottom:1px solid var(--border);
+    padding:20px 24px;
+    position:sticky;top:0;z-index:100;
+    backdrop-filter:blur(12px);
+  }
+  .header-inner{max-width:800px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo-badge{
+    width:42px;height:42px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;flex-shrink:0;
+  }
+  .header-text h1{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;letter-spacing:.3px}
+  .header-text p{font-size:12px;color:var(--muted)}
+  .header-stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .hstat{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:6px 12px;
+    font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;
+  }
+  .hstat strong{color:var(--text);font-weight:600}
+
+  /* ── NAV TABS ── */
+  .nav-tabs{
+    max-width:800px;margin:20px auto 0;padding:0 24px;
+    display:flex;gap:6px;
+  }
+  .tab-btn{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:99px;padding:8px 18px;font-size:13px;
+    color:var(--muted);cursor:pointer;transition:all .2s;font-family:inherit;
+    display:flex;align-items:center;gap:6px;
+  }
+  .tab-btn:hover{border-color:var(--border2);color:var(--text)}
+  .tab-btn.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-color:transparent;color:#fff;font-weight:600;
+  }
+  .tab-icon{font-size:15px}
+
+  /* ── MAIN ── */
+  .main{max-width:800px;margin:0 auto;padding:24px}
+
+  /* ── PROGRESS ── */
+  .progress-wrap{margin-bottom:24px}
+  .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .progress-bar{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .progress-fill{
+    height:100%;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transition:width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:28px;margin-bottom:16px;
+    animation:fadeUp .3s ease;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .q-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .q-num{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;
+    padding:4px 10px;border-radius:99px;text-transform:uppercase;
+  }
+  .q-tag{
+    font-size:11px;color:var(--muted);background:var(--surface2);
+    padding:3px 9px;border-radius:99px;border:1px solid var(--border);
+  }
+  .q-new-badge{
+    font-size:11px;color:var(--yellow);background:var(--yellow-bg);
+    padding:3px 9px;border-radius:99px;border:1px solid rgba(251,191,36,.3);
+  }
+  .q-context{
+    background:rgba(91,138,240,.08);border-left:3px solid var(--accent);
+    border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+    padding:12px 16px;margin-bottom:16px;
+    font-size:13px;color:#b0b8d8;line-height:1.7;
+  }
+  .q-text{font-size:16px;font-weight:500;margin-bottom:20px;line-height:1.7}
+  .options{display:flex;flex-direction:column;gap:9px}
+  .opt{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:13px 16px;
+    font-size:14px;cursor:pointer;transition:all .18s;
+    display:flex;align-items:flex-start;gap:12px;text-align:left;
+    font-family:inherit;color:var(--text);line-height:1.5;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);background:rgba(91,138,240,.08)}
+  .opt:disabled{cursor:default}
+  .opt-key{
+    width:26px;height:26px;border-radius:50%;flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--border2);
+    transition:all .18s;color:var(--muted);
+  }
+  .opt.correct{background:var(--green-bg);border-color:var(--green-border)}
+  .opt.correct .opt-key{background:var(--green);border-color:var(--green);color:#fff}
+  .opt.wrong{background:var(--red-bg);border-color:var(--red-border)}
+  .opt.wrong .opt-key{background:var(--red);border-color:var(--red);color:#fff}
+  .opt.reveal{background:rgba(91,138,240,.08);border-color:rgba(91,138,240,.4)}
+  .opt.reveal .opt-key{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* ── EXPLANATION ── */
+  .explain{
+    margin-top:18px;background:rgba(91,138,240,.06);
+    border:1px solid rgba(91,138,240,.2);border-radius:var(--radius-sm);
+    padding:16px 18px;font-size:13px;color:#b0b8d8;line-height:1.75;
+    animation:fadeUp .25s ease;
+  }
+  .explain-title{font-weight:700;color:var(--accent);font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+
+  /* ── NAV BUTTONS ── */
+  .nav-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:10px 20px;font-size:13px;
+    color:var(--text);cursor:pointer;transition:all .18s;font-family:inherit;
+    display:flex;align-items:center;gap:7px;
+  }
+  .btn:hover{border-color:var(--border2);background:var(--surface)}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-color:transparent;color:#fff;font-weight:600;
+  }
+  .btn.primary:hover{opacity:.9}
+  .btn.ghost{color:var(--muted);font-size:12px;padding:8px 14px}
+  .btn.ghost:hover{color:var(--text)}
+  .skip-spacer{margin-left:auto}
+
+  /* ── RESULT ── */
+  .result-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:48px 32px;text-align:center;
+    animation:fadeUp .4s ease;
+  }
+  .result-emoji{font-size:56px;margin-bottom:16px}
+  .result-score{
+    font-family:'Playfair Display',serif;font-size:64px;font-weight:600;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;line-height:1;
+  }
+  .result-label{font-size:15px;color:var(--muted);margin-top:6px;margin-bottom:32px}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:400px;margin:0 auto 32px;text-align:center}
+  .rstat{background:var(--surface2);border-radius:var(--radius-sm);padding:16px 12px}
+  .rstat-num{font-size:24px;font-weight:700;margin-bottom:4px}
+  .rstat-num.g{color:var(--green)}
+  .rstat-num.r{color:var(--red)}
+  .rstat-num.b{color:var(--accent)}
+  .rstat-lbl{font-size:12px;color:var(--muted)}
+
+  /* ── ADD FORM ── */
+  .add-wrap{animation:fadeUp .3s ease}
+  .add-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:28px;margin-bottom:16px;
+  }
+  .add-title{font-size:16px;font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+  .form-group{margin-bottom:14px}
+  .form-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block}
+  .form-input,.form-textarea{
+    width:100%;background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:11px 14px;
+    font-size:14px;color:var(--text);font-family:inherit;
+    transition:border-color .18s;
+  }
+  .form-input:focus,.form-textarea:focus{outline:none;border-color:var(--accent)}
+  .form-textarea{resize:vertical;min-height:80px;line-height:1.6}
+  .opt-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .opt-row .form-input{flex:1}
+  .radio-label{
+    display:flex;align-items:center;gap:6px;cursor:pointer;
+    font-size:12px;color:var(--muted);white-space:nowrap;
+    padding:8px 12px;background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);transition:all .18s;
+  }
+  .radio-label:hover{border-color:var(--green-border);color:var(--green)}
+  .radio-label input{accent-color:var(--green)}
+  .form-msg{font-size:13px;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)}
+  .form-msg.success{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+  .form-msg.error{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+
+  /* ── CUSTOM LIST ── */
+  .custom-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .custom-list-header{padding:16px 20px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+  .custom-item{
+    padding:14px 20px;border-bottom:1px solid var(--border);
+    font-size:13px;display:flex;align-items:center;gap:12px;
+  }
+  .custom-item:last-child{border-bottom:none}
+  .custom-item-text{flex:1;color:var(--text)}
+  .del-btn{
+    background:none;border:none;cursor:pointer;color:var(--muted);
+    padding:4px;border-radius:4px;transition:color .18s;font-size:16px;
+  }
+  .del-btn:hover{color:var(--red)}
+  .empty-state{padding:32px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:99px}
+
+  @media(max-width:600px){
+    .app-header{padding:14px 16px}
+    .main{padding:16px}
+    .q-card{padding:20px 16px}
+    .result-score{font-size:48px}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-badge">🫁</div>
+    <div class="header-text">
+      <h1>Sinh Lý Hô Hấp</h1>
+      <p>Câu hỏi ôn tập & đáp án chi tiết</p>
+    </div>
+    <div class="header-stats">
+      <div class="hstat">Câu <strong id="h-cur">1</strong>/<strong id="h-tot">98</strong></div>
+      <div class="hstat">✓ <strong id="h-ok">0</strong> &nbsp;✗ <strong id="h-no">0</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" id="tab-quiz" onclick="switchTab('quiz')">
+    <span class="tab-icon">📝</span> Làm bài
+  </button>
+  <button class="tab-btn" id="tab-review" onclick="switchTab('review')">
+    <span class="tab-icon">📖</span> Ôn tập
+  </button>
+  <button class="tab-btn" id="tab-add" onclick="switchTab('add')">
+    <span class="tab-icon">➕</span> Thêm câu
+  </button>
+</div>
+
+<main class="main">
+  <div id="progress-section" class="progress-wrap">
+    <div class="progress-meta">
+      <span id="p-label">Câu 1 / 98</span>
+      <span id="p-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="p-bar" style="width:1%"></div></div>
+  </div>
+
+  <div id="quiz-section"></div>
+  <div id="add-section" style="display:none"></div>
+</main>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA — đáp án lấy từ file PDF
+// ─────────────────────────────────────────────
+const Q = [
+  {q:"Màng hô hấp có:",o:["4 lớp","5 lớp","6 lớp","7 lớp"],a:2,
+   e:"Màng hô hấp gồm 6 lớp: lớp surfactant, biểu mô phế nang type I, màng đáy phế nang, khoang kẽ mô, màng đáy mao mạch, nội mô mao mạch."},
+
+  {q:"Đường dẫn khí luôn mở vì:",o:["Thành có các vòng sụn","Thành có cơ trơn","Luôn chứa khí","Có các vòng sụn và áp suất âm màng phổi"],a:3,
+   e:"Đường dẫn khí luôn mở nhờ hai cơ chế: vòng sụn giữ cho đường dẫn khí cứng (khí quản, phế quản lớn) và áp suất âm màng phổi kéo giãn các tiểu phế quản không có sụn."},
+
+  {q:"Áp suất trong đường dẫn khí:",o:["Luôn bằng áp suất khí quyển","Bằng áp suất khí quyển trước khi hít vào","Lớn hơn áp suất khí quyển khi hít vào","Nhỏ hơn áp suất khí quyển khi thở ra"],a:1,
+   e:"Trước khi hít vào, chưa có sự thay đổi thể tích → áp suất đường dẫn khí bằng khí quyển. Khi hít vào: lồng ngực nở, áp suất phổi giảm dưới khí quyển. Khi thở ra: áp suất tăng trên khí quyển."},
+
+  {q:"Áp suất khoang màng phổi:",o:["Có tác dụng làm cho phổi luôn giãn sát với lồng ngực","Có giá trị thấp nhất ở thì hít vào thông thường","Được tạo ra do tính đàn hồi của lồng ngực","Có giá trị cao hơn áp suất khí quyển ở cuối thì thở ra"],a:0,
+   e:"Áp suất khoang màng phổi luôn âm so với khí quyển, tạo lực hút giúp phổi giãn sát với lồng ngực và không bị xẹp. Áp suất âm nhất xảy ra ở hít vào gắng sức (không phải hít vào thông thường). Áp suất này luôn nhỏ hơn khí quyển."},
+
+  {q:"Giá trị áp suất màng phổi qua các động tác hô hấp:",o:["Cuối thì thở ra tối đa là +7 mmHg","Cuối thì thở ra bình thường là 0 mmHg","Cuối thì hít vào bình thường là -7 mmHg","Cuối thì hít vào tối đa là -15 mmHg"],a:3,
+   e:"Cuối hít vào tối đa (hít sâu hết sức): thể tích phổi lớn nhất, lực đàn hồi phổi lớn nhất → áp suất màng phổi âm nhất, khoảng -15 mmHg. Cuối thở ra bình thường: khoảng -5 mmHg. Cuối hít vào bình thường: khoảng -8 mmHg."},
+
+  {q:"Tác dụng của chất hoạt diện (surfactant):",o:["Tăng sức căng bề mặt","Giảm sức căng bề mặt","Ổn định sức căng bề mặt","Thay đổi sức căng bề mặt"],a:2,
+   e:"Surfactant (chủ yếu DPPC) ổn định sức căng bề mặt: giảm ở phế nang nhỏ (ngăn xẹp), tăng ở phế nang lớn (ngăn vỡ), đồng đều hóa kích thước phế nang và giảm công hô hấp."},
+
+  {q:"Áp suất âm màng phổi có các ý nghĩa sau đây, trừ:",o:["Lồng ngực dễ di động khi thở","Phổi co giãn theo sự di động của lồng ngực","Máu về tim và lên phổi dễ dàng","Hiệu suất trao đổi khí đạt mức tối đa"],a:3,
+   e:"Áp suất âm màng phổi giúp: phổi bám sát và di động cùng lồng ngực (A, B), hỗ trợ hồi lưu tĩnh mạch về tim và máu lên phổi (C). Hiệu suất trao đổi khí tối đa KHÔNG phụ thuộc vào áp suất màng phổi."},
+
+  {q:"Động tác thở ra tối đa:",o:["Là động tác thụ động do trung tâm hô hấp không hưng phấn","Có tác dụng đẩy thêm khỏi phổi một thể tích khí gọi là thể tích khí dự trữ thở ra","Có tác dụng đẩy các tạng trong ổ bụng xuống phía dưới","Làm lồng ngực giảm thể tích do co cơ liên sườn ngoài"],a:1,
+   e:"Thở ra tối đa là động tác chủ động (co cơ thành bụng, cơ liên sườn trong), đẩy thêm một lượng khí ra ngoài sau thở ra bình thường gọi là thể tích dự trữ thở ra (ERV)."},
+
+  {q:"Động tác hít vào tối đa:",o:["Là động tác hít vào cố sức sau ngừng thở","Là động tác hít vào cố sức sau thở ra bình thường","Là động tác hít vào cố sức sau thở ra hết sức","Là động tác hít vào cố sức sau hít vào bình thường"],a:2,
+   e:"Hít vào tối đa là hít vào hết sức sau khi đã thở ra hết sức. Bắt đầu từ mức RV, thể tích hít vào thêm = IRV. Tổng thể tích phổi đạt TLC."},
+
+  {q:"Dung tích sống:",o:["Là số lít khí hít vào tối đa sau khi hít vào bình thường","Là số lít khí thở ra tối đa sau thở ra bình thường","Là số lít khí thở ra tối đa sau khi hít vào bình thường","Là số lít khí thở ra tối đa sau hít vào tối đa"],a:3,
+   e:"Dung tích sống (VC) = IRV + TV + ERV. Đo bằng: hít vào hết sức rồi thở ra hết sức. Lượng khí thở ra tối đa đó chính là VC (~4,8 L ở nam trưởng thành)."},
+
+  {q:"Dung tích toàn phổi (TLC) bằng:",o:["IC + FRC","FRC + IRV","TV + IRV + ERV","IC + TV + FRC"],a:0,
+   e:"TLC = IC + FRC. IC (dung tích hít vào) = TV + IRV. FRC (dung tích cặn chức năng) = ERV + RV. Vậy TLC = IRV + TV + ERV + RV = tổng dung tích phổi."},
+
+  {q:"Các thông số đánh giá hạn chế hô hấp là:",o:["TLC, RV, FRC","VC, TLC","VC, FRC, MMEF","TLC, FEV1, FRC"],a:1,
+   e:"Hội chứng hạn chế: VC và TLC đều giảm (phổi không giãn nở đủ). FEV1/FVC bình thường hoặc tăng. Đây là 2 thông số đặc trưng nhất để đánh giá mức độ hạn chế."},
+
+  {q:"Các thông số đánh giá tắc nghẽn đường dẫn khí là:",o:["VC, TV, Tiffeneau","FEV1, TLC, MMEF","MEF 25, RV, IRV","FEV1, MMEF, Tiffeneau"],a:3,
+   e:"Hội chứng tắc nghẽn: FEV1 giảm, MMEF (lưu lượng thở ra giữa) giảm, Tiffeneau (FEV1/VC) < 70% là đặc trưng. Tiffeneau = FEV1/VC; Gansler = FEV1/FVC."},
+
+  {q:"Thông khí phế nang bằng:",o:["Thông khí phút","Lượng khí thay đổi trong một phút","Thông khí phút trừ đi thông khí khoảng chết","Khoảng 6 lít"],a:2,
+   e:"VA = (VT - VD) × f, trong đó VD là thể tích khoảng chết (~150 mL). Thông khí phế nang luôn nhỏ hơn thông khí phút vì phải trừ đi phần khí ở khoảng chết không tham gia trao đổi."},
+
+  {q:"Các yếu tố sau đây ảnh hưởng đến trao đổi khí ở màng hô hấp, trừ:",o:["Chênh lệch phân áp O2, CO2","Năng lượng cung cấp cho trao đổi khí ở màng hô hấp","Diện tích màng hô hấp","Độ dày của màng hô hấp","Tốc độ khuếch tán của khí"],a:1,
+   e:"Trao đổi khí qua màng hô hấp là khuếch tán thụ động, KHÔNG cần năng lượng (ATP). Các yếu tố ảnh hưởng: chênh lệch phân áp, diện tích màng, độ dày màng, và hệ số khuếch tán."},
+
+  {q:"Khả năng khuếch tán khí qua màng hô hấp phụ thuộc vào:",o:["Độ dày của màng hô hấp","Chênh lệch phân áp khí qua màng","Diện tích màng hô hấp","Hệ số khuếch tán","Cả 4 yếu tố trên"],a:4,
+   e:"Theo định luật Fick: D = (A × Kd × ΔP) / d. Phụ thuộc cả 4: diện tích màng (A), hệ số khuếch tán (Kd), chênh lệch phân áp (ΔP), và độ dày màng (d)."},
+
+  {q:"Các dạng O2 và CO2 trong máu:",o:["Dạng hoà tan O2 và CO2 là dạng vận chuyển chủ yếu","Dạng kết hợp là dạng tạo ra phân áp khí trong máu","Dạng kết hợp là dạng vận chuyển của khí","Dạng hoà tan và kết hợp không có liên quan với nhau"],a:2,
+   e:"Dạng kết hợp (HbO2, HbCO2, HCO3-) là dạng vận chuyển chủ yếu (~98%). Dạng hoà tan tuy ít nhưng quan trọng vì chỉ dạng hoà tan tạo ra phân áp khí, và hai dạng ở cân bằng động."},
+
+  {q:"Dạng vận chuyển chủ yếu CO2 trong máu là:",o:["Dạng hoà tan","Dạng kết hợp với Hb","Dạng kết hợp với muối kiềm","Dạng kết hợp với protein"],a:2,
+   e:"CO2 vận chuyển chủ yếu (~70%) dưới dạng bicarbonate (HCO3-) — kết hợp với muối kiềm. ~23% carbaminohemoglobin, ~7% hoà tan."},
+
+  {q:"Trung tâm hô hấp:",o:["Trung tâm điều chỉnh phát xung động gây động tác hít vào","Trung tâm hít vào tự phát xung động gây động tác hít vào","Trung tâm thở ra tham gia vào nhịp thở cơ bản","Trung tâm hoá học liên hệ trực tiếp với trung tâm thở ra"],a:1,
+   e:"Trung tâm hít vào (ở hành não) tự phát xung động có nhịp → gây co cơ hít vào. Trung tâm thở ra chỉ hoạt động khi thở gắng sức. Trung tâm hóa học gián tiếp điều chỉnh hít vào/thở ra."},
+
+  {q:"Nhịp hô hấp bình thường được duy trì bởi:",o:["Trung tâm hít vào, trung tâm thở ra","Trung tâm hít vào và trung tâm điều chỉnh","Trung tâm nhận cảm hoá học","Phản xạ Hering Breuer"],a:1,
+   e:"Nhịp hô hấp bình thường duy trì bởi trung tâm hít vào (hành não, phát nhịp) và trung tâm điều chỉnh (cầu não, điều hòa nhịp điệu). Phản xạ Hering-Breuer ngăn hít vào quá mức, không trực tiếp duy trì nhịp cơ bản."},
+
+  {q:"O2 tham gia điều hoà hô hấp thông qua cơ chế tác dụng:",o:["Lên trung tâm hít vào, khi nồng độ O2 trong máu giảm","Lên trung tâm hoá học, khi nồng độ O2 trong máu giảm","Lên trung tâm hô hấp khi nồng độ O2 trong máu bắt đầu giảm","Lên các receptor ở quai động mạch chủ và xoang động mạch cảnh"],a:3,
+   e:"O2 tác dụng qua receptor hoá học NGOẠI VI (glomus carotid ở xoang ĐM cảnh, glomus aortic ở quai ĐM chủ). Chỉ kích thích rõ khi PaO2 giảm mạnh (<60 mmHg), không phải ngay khi bắt đầu giảm."},
+
+  {q:"Vai trò của CO2 trong điều hoà hô hấp:",o:["CO2 tác động trực tiếp lên trung tâm hô hấp","CO2 tác động trực tiếp lên trung tâm hít vào","CO2 tác động trực tiếp lên trung tâm hoá học","CO2 tác động lên trung tâm hô hấp thông qua ion H+"],a:3,
+   e:"CO2 qua hàng rào máu-não → vào dịch não tủy → CO2+H2O → H2CO3 → H+ + HCO3-. Ion H+ kích thích thụ cảm thể hóa học TRUNG ƯƠNG (hành não) → tăng thông khí."},
+
+  {q:"Áp suất âm trong màng phổi:",o:["Tạo ra do tính đàn hồi của lồng ngực","Làm cho hiệu suất trao đổi khí đạt giá trị tối đa","Máu về tim dễ dàng ở thì thở ra","Máu lên phổi dễ dàng ở thì thở ra"],a:2,
+   e:"Áp suất âm màng phổi hỗ trợ máu về tim (ở thì thở ra áp suất âm giúp giãn nhĩ phải). Áp suất âm tạo ra bởi sự đối nghịch: phổi co vào + lồng ngực nở ra."},
+
+  {q:"Oxy kết hợp với Hb ở nơi có:",o:["Phân áp O2 cao, phân áp CO2 cao","Phân áp O2 cao, phân áp CO2 thấp","Phân áp O2 thấp, phân áp CO2 cao","Phân áp O2 thấp, phân áp CO2 thấp"],a:1,
+   e:"Oxy kết hợp với Hb ở phổi: PO2 cao (~100 mmHg), PCO2 thấp (~40 mmHg), pH cao → ái lực Hb với O2 cao (hiệu ứng Bohr thuận lợi nạp O2)."},
+
+  {q:"CO2 kết hợp với muối kiềm ở nơi:",o:["Phân áp O2 cao, phân áp CO2 thấp","Phân áp O2 cao, phân áp CO2 cao","Phân áp O2 thấp, phân áp CO2 thấp","Phân áp O2 thấp, phân áp CO2 cao"],a:3,
+   e:"CO2 kết hợp với muối kiềm (tạo HCO3-) ở mô: PCO2 cao (từ chuyển hóa tế bào), PO2 thấp (đã tiêu thụ). Đây là dạng vận chuyển CO2 chủ yếu (~70%)."},
+
+  {q:"Khả năng khuếch tán của oxy từ phế nang vào máu phụ thuộc vào:",o:["Phân áp CO2 trong máu mao tĩnh mạch phổi","Sự chênh lệch phân áp oxy giữa phế nang và máu","Diện tích các mao mạch phổi","Áp lực phế nang","Cả 4 yếu tố trên"],a:4,
+   e:"Theo định luật Fick, khuếch tán O2 phụ thuộc: ΔPO2 (chênh lệch phân áp), diện tích mao mạch, áp lực phế nang (ảnh hưởng lưu lượng máu), và PCO2 (ảnh hưởng ái lực Hb-O2). Cả 4 yếu tố."},
+
+  {q:"Lượng O2 từ máu vào mô tăng lên do giảm:",o:["Hàm lượng 2-3 DPG trong máu","Phân áp CO2 trong máu","Nồng độ ion Na+ trong máu","Độ pH máu","Nhiệt độ của máu"],a:3,
+   e:"Giảm pH (nhiễm toan) → hiệu ứng Bohr → giảm ái lực Hb-O2 → O2 nhả ra nhiều hơn vào mô. Tương tự: tăng CO2, tăng nhiệt độ, tăng 2,3-DPG đều tăng nhả O2."},
+
+  {q:"Oxy từ phế nang vào máu mao mạch phổi theo hình thức:",o:["Khuếch tán thụ động","Vận chuyển tích cực qua kẽ tế bào","Vận chuyển tích cực thứ phát","Khuếch tán có gia tốc"],a:0,
+   e:"O2 khuếch tán thụ động qua màng hô hấp theo gradient phân áp: PAO2 (~100 mmHg) > PvO2 (~40 mmHg). Không cần năng lượng."},
+
+  {q:"Vai trò của nồng độ ion H+ trong dịch mô não:",o:["Kích thích trực tiếp lên trung tâm hít vào","Kích thích trực tiếp lên trung tâm thở ra","Kích thích trực tiếp lên trung tâm hoá học","Kích thích lên receptor nhận cảm hoá học ở xoang cảnh"],a:2,
+   e:"H+ trong dịch não tủy kích thích trực tiếp thụ cảm thể hóa học TRUNG ƯƠNG (central chemoreceptors) ở bề mặt hành não → tăng hoạt động trung tâm hít vào → tăng thông khí thải CO2."},
+
+  {q:"Nhịp hô hấp bình thường được phát động bởi:",o:["Trung tâm điều chỉnh","Trung tâm hít vào","Trung tâm thở ra","Trung tâm hoá học"],a:1,
+   e:"Nhịp thở cơ bản phát động bởi trung tâm hít vào (inspiratory center) ở hành não tự phát xung nhịp nhàng. Trung tâm điều chỉnh (pons) điều hòa nhưng không phát động."},
+
+  {q:"Dung tích sống là thể tích khí đo được khi:",o:["Hít vào hết sức sau khi hít vào bình thường","Thở ra hết sức sau khi thở ra bình thường","Thở ra hít vào bình thường","Hít vào hết sức rồi thở ra hết sức"],a:3,
+   e:"VC đo bằng: hít vào hết sức (đạt TLC) rồi thở ra hết sức (xuống RV). VC = IRV + TV + ERV ≈ 4,8 L (nam) / 3,1 L (nữ)."},
+
+  {q:"Ở mô, máu nhận CO2 từ mô do:",o:["Phân áp CO2 ở mô cao hơn phân áp CO2 trong máu","Tăng quá trình bão hoà oxyhemoglobin (HbO2)","Tăng khuếch tán ion Cl- từ hồng cầu ra huyết tương","CO2 đi vào hồng cầu và ion Cl- đi ra huyết tương"],a:0,
+   e:"PCO2 ở mô (~46 mmHg) > PCO2 máu động mạch (~40 mmHg) → CO2 khuếch tán thụ động từ mô vào máu theo gradient phân áp."},
+
+  {q:"Oxy được vận chuyển trong máu bằng các dạng sau đây:",o:["Kết hợp với muối kiềm","Kết hợp với các ion Fe++ tự do trong máu","Kết hợp với nhóm carbamin của globulin","Kết hợp với hemoglobin tạo thành oxy hemoglobin","Kết hợp với ion Fe+++ trong nhân hem của hemoglobin"],a:3,
+   e:"O2 kết hợp với Fe2+ trong nhân hem của hemoglobin → HbO2 (oxyhemoglobin). ~98,5% O2 vận chuyển dạng này, ~1,5% hoà tan."},
+
+  {q:"Thông khí phổi bị giảm do:",o:["Cơ hoành bị liệt do nhiều nguyên nhân khác nhau","Thở không khí có 5% CO2","Sốt do các nguyên nhân ngoài phổi","Do lên độ cao 2000m","Do hàm lượng hemoglobin giảm ở những người thiếu máu do giun móc"],a:0,
+   e:"Cơ hoành liệt → không co được → không hít vào được → giảm thông khí. Thở CO2 cao, sốt, lên cao đều TĂNG thông khí. Thiếu Hb không ảnh hưởng thông khí."},
+
+  {q:"Nhịp thở cơ bản được điều hoà nhờ sự tham gia của các yếu tố sau đây, trừ:",o:["Hoạt động của trung tâm điều chỉnh","Hoạt động của trung tâm hoá học","Hoạt động của dây X qua phản xạ Hering Breuer","Hoạt động của trung tâm hít vào"],a:0,
+   e:"Nhịp thở cơ bản điều hòa bởi: trung tâm hít vào (phát nhịp), trung tâm hóa học (CO2/H+), dây X (phản xạ Hering-Breuer). \"Trung tâm điều chỉnh\" không phải thành phần trực tiếp trong nhịp thở cơ bản."},
+
+  {q:"Thể tích hoặc dung tích phổi nào sau đây có thể được đo bằng phế dung kế?",o:["Dung tích cặn chức năng (FRC)","Khoảng chết sinh lý","Thể tích cặn (RV)","Tổng dung tích phổi (TLC)","Dung tích sống (VC)"],a:4,
+   e:"RV không thể thở ra hết → không đo được bằng phế dung kế. FRC và TLC chứa RV → cũng không đo được. VC = IRV+TV+ERV (không chứa RV) → đo được. Khoảng chết cần PCO2 động mạch."},
+
+  {q:"Trẻ sinh non tuần 25 mắc NRDS. Điều nào xảy ra?",o:["PO2 động mạch là 100 mm Hg","Xẹp các phế nang nhỏ","Tăng dung tích phổi","Nhịp thở bình thường","Tỷ lệ lecithin:sphingomyelin > 2:1 trong nước ối"],a:1,
+   e:"NRDS do thiếu surfactant. Thiếu surfactant → sức căng bề mặt tăng → phế nang nhỏ xẹp vào phế nang lớn. Dung tích phổi giảm, thở nhanh, PO2 giảm. Tỷ lệ L/S < 2:1 (chưa trưởng thành)."},
+
+  {q:"Thiếu oxy gây co mạch ở giường mạch nào?",o:["Vành","Phổi","Não","Cơ","Da"],a:1,
+   e:"Thiếu oxy gây CO MẠCH phổi (phản xạ Euler-Liljestrand): vùng phổi kém thông khí → thiếu O2 → co mạch → chuyển máu đến vùng thông khí tốt. Ngược lại, ở vành/não/cơ thiếu O2 gây GIÃN mạch."},
+
+  {q:"Phát biểu nào về bệnh nhân hen 12 tuổi (PO2=60, PCO2=30 mmHg) đúng nhất?",
+   c:"Một cậu bé 12 tuổi lên cơn hen nặng kèm theo thở khò khè. PO2 động mạch là 60 mm Hg và PCO2 là 30 mm Hg.",
+   o:["FEV1/FVC tăng","Tỉ lệ V/Q tăng ở vùng bị ảnh hưởng","PCO2 cao hơn bình thường do trao đổi khí không đủ","PCO2 thấp hơn bình thường vì thiếu oxy kích thích tăng thông khí","RV giảm"],a:3,
+   e:"PCO2=30 mmHg < 40 bình thường: PO2=60 kích thích thụ cảm thể hóa học ngoại vi → tăng thông khí → thải CO2 nhiều → nhiễm kiềm hô hấp. Hen tắc nghẽn: FEV1/FVC giảm, V/Q giảm ở vùng tắc, RV tăng (bẫy khí)."},
+
+  {q:"Điều trị hen 12 tuổi, bác sĩ nên cho:",
+   c:"Một cậu bé 12 tuổi lên cơn hen nặng. PO2=60, PCO2=30 mmHg.",
+   o:["Chất đối kháng α1-adrenergic","Chất đối kháng β1-adrenergic","Chất chủ vận β2-adrenergic","Chất chủ vận muscarinic","Chất chủ vận nicotinic"],a:2,
+   e:"Chủ vận β2-adrenergic (Salbutamol) là điều trị chuẩn cơn hen cấp: kích thích β2 → giãn cơ trơn phế quản → giảm tắc nghẽn. β1 ảnh hưởng tim, muscarinic gây co phế quản (tác dụng ngược)."},
+
+  {q:"Điều nào đúng trong thì thở vào?",o:["Áp lực trong màng phổi là dương","Thể tích phổi nhỏ hơn FRC","Áp suất phế nang bằng khí quyển","Áp suất phế nang cao hơn khí quyển","Áp suất trong màng phổi âm nhiều hơn trong thời gian thở ra"],a:4,
+   e:"Thì hít vào: lồng ngực nở → áp suất màng phổi âm hơn nghỉ (từ -5 xuống -8 mmHg). Thể tích phổi > FRC. Áp suất phế nang < khí quyển (~-1 mmHg) để không khí vào."},
+
+  {q:"Thể tích còn lại trong phổi sau khi thở hết thể tích khí lưu thông (VT)?",o:["Thể tích lưu thông (VT)","Dung tích sống (VC)","Thể tích dự trữ thở ra (ERV)","Thể tích cặn (RV)","Dung tích cặn chức năng (FRC)","Dung tích thở vào","Tổng dung tích phổi"],a:4,
+   e:"Sau thở ra hết VT (thở ra bình thường), còn lại FRC = ERV + RV ≈ 2,5 L. FRC là trạng thái cân bằng khi cơ hô hấp nghỉ."},
+
+  {q:"Tính ERV: VC=5L, VT=0,5L, IC=3,5L, FRC=2,5L",
+   c:"Người đàn ông 35 tuổi: VC=5L, VT=0,5L, dung tích thở vào=3,5L, FRC=2,5L.",
+   o:["4.5 L","3.9 L","3.6 L","3.0 L","2.5 L","2.0 L","1.5 L"],a:6,
+   e:"ERV = VC - IC = 5 - 3,5 = 1,5 L. Kiểm tra: FRC = ERV + RV → RV = 2,5 - 1,5 = 1 L. TLC = VC + RV = 5 + 1 = 6 L. Đáp án G (1,5 L)."},
+
+  {q:"Khi đứng, lưu lượng máu trong phổi:",o:["Bằng nhau ở đỉnh và đáy","Cao nhất ở đỉnh do trọng lực lên HA động mạch","Cao nhất ở đáy vì chênh lệch áp ĐM và TM lớn nhất","Thấp nhất ở đây vì áp lực phế nang > áp lực động mạch"],a:2,
+   e:"Đứng thẳng: trọng lực → áp ĐM cao nhất ở đáy → lưu lượng nhiều nhất. Chênh lệch ĐM-TM lớn nhất ở đáy → động lực tưới máu lớn nhất."},
+
+  {q:"Biểu đồ thể tích-áp suất phổi-thành ngực: điều nào đúng?",
+   c:"Biểu đồ compliance phổi-thành ngực với đường cong: mình phổi, mình thành ngực, kết hợp.",
+   o:["Độ dốc của mỗi đường cong là sức cản","Dung tích bản thân phổi nhỏ hơn dung tích phổi+thành ngực","Dung tích bản thân thành ngực nhỏ hơn dung tích phổi+thành ngực","Khi áp lực đường thở = 0, thể tích hệ kết hợp là FRC","Khi áp lực đường thở = 0, áp suất màng phổi = 0"],a:3,
+   e:"Khi áp suất đường thở = khí quyển (0 tương đối): không có luồng khí, không có hoạt động cơ hô hấp → thể tích phổi = FRC. Độ dốc đường cong = compliance (không phải sức cản)."},
+
+  {q:"Nơi có sức cản đường thở cao nhất?",o:["Khí quản","Phế quản lớn nhất","Phế quản cỡ trung bình","Phế quản nhỏ nhất","Phế nang"],a:2,
+   e:"Phế quản cỡ trung bình có sức cản tổng cao nhất. Dù phế quản nhỏ có sức cản từng đơn vị cao, chúng song song nhiều → tổng diện tích lớn → sức cản tổng thấp hơn. Phế quản trung bình là 'điểm thắt cổ chai'."},
+
+  {q:"Nam 49 tuổi thuyên tắc phổi trái hoàn toàn. Kết quả nào xảy ra?",o:["V/Q phổi trái = 0","PO2 ĐM hệ thống tăng","V/Q phổi trái thấp hơn phổi phải","PO2 phế nang phổi trái xấp xỉ PO2 không khí thở vào","PO2 phế nang phổi phải xấp xỉ PO2 máu TM"],a:3,
+   e:"Tắc hoàn toàn máu phổi trái → Q=0, V bình thường → V/Q = ∞ (khoảng chết). Không trao đổi khí → khí phế nang cân bằng với khí hít vào (PO2 ≈ PIO2 ~150 mmHg). PO2 ĐM hệ thống giảm."},
+
+  {q:"Dịch chuyển đường cong A sang B (phải) trong phân ly HbO2 có thể do:",
+   c:"Biểu đồ đường cong phân ly HbO2: đường A (trái, bình thường) và B (phải).",
+   o:["Tăng độ pH","Giảm nồng độ 2,3-DPG","Hoạt động thể lực nặng","Hemoglobin bào thai (HbF)","Ngộ độc carbon monoxide (CO)"],a:2,
+   e:"Dịch phải = giảm ái lực Hb-O2. Hoạt động thể lực: tăng nhiệt độ + giảm pH → dịch phải (nhả O2 dễ hơn). HbF và CO gây dịch TRÁI. Giảm DPG và tăng pH gây dịch trái."},
+
+  {q:"Dịch chuyển từ đường cong A sang B (phải) liên quan đến:",
+   c:"Biểu đồ đường cong phân ly HbO2: đường A (trái) và B (phải).",
+   o:["Tăng P50","Tăng ái lực hemoglobin với O2","Giảm khả năng thải O2 ở mô","Tăng khả năng vận chuyển O2 của hemoglobin","Giảm khả năng vận chuyển O2 của hemoglobin"],a:0,
+   e:"Dịch phải → P50 TĂNG (cần PO2 cao hơn để đạt 50% bão hòa) → ái lực Hb-O2 GIẢM → nhả O2 ở mô dễ hơn. Capacity vận chuyển O2 (mL O2/g Hb) không đổi khi dịch chuyển đường cong."},
+
+  {q:"Thể tích còn lại trong phổi sau khi thở ra tối đa?",o:["Thể tích lưu thông (VT)","Dung tích sống (VC)","Thể tích dự trữ thở ra (ERV)","Thể tích cặn (RV)","Dung tích cặn chức năng (FRC)","Dung tích thở vào","Tổng dung tích phổi"],a:3,
+   e:"Sau thở ra tối đa (hết sức từ TLC): phổi xuống RV ≈ 1,2 L. RV không thể thở ra do đường thở nhỏ xẹp trước khi hết khí."},
+
+  {q:"So với tuần hoàn hệ thống, tuần hoàn phổi có đặc điểm:",o:["Lưu lượng máu cao hơn","Sức cản thấp hơn","Áp suất động mạch cao hơn","Áp suất mao cao hơn","Cung lượng tim cao hơn"],a:1,
+   e:"Tuần hoàn phổi: ĐM phổi ~25/8 mmHg (vs ĐM chủ ~120/80). Sức cản mạch phổi thấp hơn ~6-7 lần. Lưu lượng bằng nhau (cùng cung lượng tim). Áp suất mao phổi ~10 mmHg vs mao hệ thống ~25 mmHg."},
+
+  {q:"Tính thông khí phế nang: VT=0,45L, f=16, PaCO2=41, PECO2=35 mmHg",
+   c:"Nam 65 tuổi: VT=0,45L, tần số 16 nhịp/phút. PaCO2=41 mmHg, PCO2 khí thở ra=35 mmHg.",
+   o:["0.066 L/phút","0.38 L/phút","5.0 L/phút","6.14 L/phút","8.25 L/phút"],a:3,
+   e:"VD = VT × (PaCO2-PECO2)/PaCO2 = 0,45 × (41-35)/41 = 0,45 × 0,146 = 0,066 L. VA = (VT-VD) × f = (0,45-0,066) × 16 = 0,384 × 16 = 6,14 L/phút."},
+
+  {q:"So với đỉnh phổi, đáy phổi có:",o:["PO2 mao mạch phổi cao hơn","PCO2 mao mạch phổi cao hơn","Tỷ lệ V/Q cao hơn","Cùng tỷ lệ V/Q"],a:1,
+   e:"Đáy phổi: tưới máu nhiều hơn thông khí (tỷ lệ) → V/Q thấp → trao đổi khí kém → PCO2 cao hơn, PO2 thấp hơn. Đỉnh phổi: V/Q cao, PO2 cao, PCO2 thấp."},
+
+  {q:"Thiếu oxy máu gây tăng thông khí do tác động trực tiếp lên:",o:["Dây thần kinh hoành","Receptor J","Receptor nhận cảm sức căng trong phổi","Receptor nhận cảm hóa học ở hành não","Receptor nhận cảm hóa học ở quai ĐM chủ và xoang ĐM cảnh"],a:4,
+   e:"O2 thấp kích thích thụ cảm thể hóa học NGOẠI VI (glomus cells) ở xoang ĐM cảnh (CN IX) và quai ĐM chủ (CN X). Thụ cảm thể trung ương không nhạy với PO2. Receptor J đáp ứng kích thích cơ học."},
+
+  {q:"Biến đổi nào xảy ra khi hoạt động thể lực nặng?",o:["Tốc độ thông khí và tiêu thụ O2 tăng cùng mức","PO2 ĐM hệ thống giảm còn ~70 mmHg","PCO2 ĐM hệ thống tăng lên ~60 mmHg","PCO2 TM hệ thống giảm còn ~20 mmHg","Lưu lượng máu phổi giảm do máu dồn cho tuần hoàn hệ thống"],a:0,
+   e:"Thể lực nặng: VO2 và thông khí tăng tỷ lệ → PaO2 và PaCO2 duy trì bình thường. PCO2 TM TĂNG (cơ sản xuất nhiều CO2). Lưu lượng phổi TĂNG (cung lượng tim tăng nhiều lần)."},
+
+  {q:"Vùng phổi không thông khí do tắc nghẽn phế quản: máu mao mạch có PO2 bằng:",o:["Bằng PO2 khí quyển","Bằng PO2 máu TM pha trộn","Bằng PO2 ĐM hệ thống bình thường","Cao hơn PO2 trong khí hít vào","Thấp hơn PO2 TM hỗn hợp"],a:1,
+   e:"Vùng không thông khí (V/Q=0, shunt): máu đi qua không được oxy hóa, đầu ra có PO2 = PO2 máu TM pha trộn (~40 mmHg). Máu này trộn vào ĐM hệ thống làm giảm PaO2."},
+
+  {q:"Trong vận chuyển CO2 từ mô đến phổi, hiện tượng nào xảy ra ở máu TM?",o:["Chuyển CO2 và H2O thành H+ và HCO3- trong hồng cầu","Đệm H+ bởi oxyhemoglobin","Chuyển dịch HCO3- vào hồng cầu từ HT để đổi Cl- ra","Liên kết HCO3- với hemoglobin","Kiềm hóa hồng cầu"],a:0,
+   e:"Ở mô: CO2 vào HC → carbonic anhydrase: CO2+H2O → H2CO3 → H+ + HCO3-. H+ đệm bởi deoxyhemoglobin. HCO3- ra HT đổi lấy Cl- vào (chloride shift). Axit hóa hồng cầu (không kiềm hóa)."},
+
+  {q:"Nguyên nhân thiếu oxy đặc trưng bởi giảm PO2 ĐM VÀ tăng gradient A-a?",o:["Giảm thông khí","Shunt phải-trái","Thiếu máu","Ngộ độc khí CO","Đi lên nơi quá cao"],a:1,
+   e:"Shunt P-T: máu không qua phổi → PaO2 giảm, nhưng PAO2 bình thường → gradient A-a tăng. Giảm thông khí/lên cao: cả PAO2 và PaO2 đều giảm → gradient A-a bình thường. CO/thiếu máu: PaO2 bình thường."},
+
+  {q:"Nữ 42 tuổi xơ phổi: pH=7,48, PaO2=55, PaCO2=32 mmHg. Giải thích PaCO2 thấp?",
+   c:"Nữ 42 tuổi xơ phổi nặng. Khí máu: pH 7,48, PaO2=55, PaCO2=32 mmHg.",
+   o:["pH tăng kích thích hô hấp qua thụ thể hóa học ngoại vi","pH tăng kích thích hô hấp qua thụ thể hóa học trung ương","PaO2 giảm ức chế hô hấp qua thụ thể hóa học ngoại vi","PaO2 giảm kích thích hô hấp qua các thụ thể hóa học ngoại biên","PaO2 giảm kích thích hô hấp qua các thụ thể hóa học trung ương"],a:3,
+   e:"PaO2=55 < 60 mmHg → kích thích thụ cảm thể hóa học NGOẠI VI → tăng thông khí → thải CO2 → PaCO2=32, pH tăng (kiềm hô hấp). O2 không tác dụng lên thụ cảm thể trung ương."},
+
+  {q:"Nữ 38 tuổi chuyển từ New York lên Leadville Colorado (10.200 feet). Điều nào xảy ra?",
+   c:"Nữ 38 tuổi từ mực nước biển lên 10.200 feet.",
+   o:["Giảm thông khí","PO2 ĐM > 100 mmHg","Giảm nồng độ 2,3-DPG","Dịch chuyển phải của đường cong phân ly HbO2","Giãn mạch phổi","Phì đại tâm thất trái","Nhiễm toan hô hấp"],a:3,
+   e:"Ở độ cao: PaO2 giảm → tăng thông khí → kiềm hô hấp. 2,3-DPG TĂNG (thích ứng) → dịch phải → nhả O2 dễ hơn. CO mạch phổi (không giãn) → tăng áp phổi → phì đại TT PHẢI (không trái)."},
+
+  {q:"pH máu TM chỉ hơi acid hơn máu ĐM vì:",o:["CO2 là một base yếu","Không có carbonic anhydrase trong máu TM","H+ từ CO2+H2O được đệm bởi HCO3- trong máu TM","H+ từ CO2+H2O được đệm bởi deoxyhemoglobin trong máu TM","Oxyhemoglobin là chất đệm tốt hơn deoxyhemoglobin"],a:3,
+   e:"Máu TM: CO2 → H2CO3 → H+. H+ đệm bởi deoxyhemoglobin (chất đệm hiệu quả, pK trong biên độ pH máu). Oxyhemoglobin là chất đệm KÉM hơn deoxyhemoglobin → pH máu TM chỉ hơi giảm nhẹ."},
+
+  {q:"Trong một lần thở ra tối đa, tổng thể tích đã thở ra là:",o:["Thể tích lưu thông (VT)","Dung tích sống (VC)","Thể tích dự trữ thở ra (ERV)","Thể tích cặn (RV)","Dung tích cặn chức năng (FRC)","Dung tích thở vào","Tổng dung tích phổi"],a:1,
+   e:"Thở ra tối đa sau hít vào tối đa: từ TLC xuống RV. Thể tích thở ra = TLC - RV = VC. VC = IRV + TV + ERV."},
+
+  {q:"O2 bổ sung hữu ích nhất nếu khiếm khuyết V/Q chủ yếu ở:",o:["Khoảng chết","Shunt","V/Q cao","V/Q thấp","V/Q = 0","V/Q = ∞"],a:3,
+   e:"O2 bổ sung hiệu quả nhất với V/Q thấp: tăng FIO2 → tăng PAO2 → cải thiện PaO2. Với shunt thật (V/Q=0): O2 bổ sung không hiệu quả vì máu không tiếp xúc khí phế nang."},
+
+  {q:"Trường hợp nào có gradient A-a lớn nhất?",o:["Người bị xơ phổi","Người giảm thông khí do quá liều morphine","Người ở độ cao 3657m","Người bình thường thở 50% O2","Người bình thường thở 100% O2"],a:0,
+   e:"Xơ phổi: màng hô hấp dày + V/Q bất xứng → gradient A-a lớn nhất. Giảm thông khí/lên cao: PAO2 và PaO2 đều giảm → gradient bình thường. Thở O2 cao: gradient A-a bình thường ở người phổi lành."},
+
+  {q:"PO2 phế nang khi thở 50% O2 ở mực nước biển (760 mmHg)?",o:["100","159","306","330","380"],a:2,
+   e:"PAO2 = FIO2 × (PB - PH2O) - PaCO2/R ≈ 0,5 × (760-47) - 40/0,8 = 0,5 × 713 - 50 = 356,5 - 50 ≈ 306 mmHg. (Dùng gần đúng: 0,5 × 713 ≈ 306 nếu không trừ PaCO2/R)."},
+
+  {q:"Điều kiện nào làm PO2 phế nang tăng VÀ PCO2 phế nang giảm?",o:["Tăng thông khí phế nang, chuyển hóa không đổi","Giảm thông khí phế nang, chuyển hóa không đổi","Tăng chuyển hóa, thông khí không đổi","Tăng tương ứng cả chuyển hóa và thông khí"],a:0,
+   e:"Tăng thông khí phế nang (chuyển hóa không đổi): O2 vào nhiều hơn → PAO2 tăng; CO2 thải nhiều hơn → PACO2 giảm. Ví dụ: lo lắng, đau, sốt."},
+
+  {q:"Phần lớn CO2 vận chuyển trong máu dưới dạng: (Nữ 17 tuổi chấn thương đầu: PaO2=52, PaCO2=75, pH=7,15, HCO3-=31 mM)",
+   c:"Nữ 17 tuổi tai nạn xe đạp, chấn thương đầu, bất tỉnh, hỗ trợ thông khí. PaO2=52, PaCO2=75 mmHg, pH=7,15, HCO3-=31 mM.",
+   o:["CO2 gắn vào protein huyết tương","CO2 gắn vào hemoglobin","Các ion bicarbonate","Hòa tan"],a:2,
+   e:"~70% CO2 vận chuyển dạng HCO3- (bicarbonate). ~23% carbaminohemoglobin. ~7% hòa tan. HCO3-=31 mM cao hơn bình thường (24): phù hợp bù trừ chuyển hóa cho nhiễm toan hô hấp."},
+
+  {q:"PO2 không khí khô hít vào ở độ cao 18.000 feet (PB=380 mmHg)?",
+   c:"Nhóm sinh viên y khoa leo núi Andes ở độ cao 18.000 feet. Áp suất khí quyển là 380 mm Hg.",
+   o:["160 mm Hg","100 mm Hg","80 mm Hg","70 mm Hg","38 mm Hg"],a:2,
+   e:"PIO2 (khô) = FIO2 × PB = 0,21 × 380 = 79,8 ≈ 80 mmHg. (Không trừ PH2O vì không khí khô). Nếu không khí ẩm trong đường thở: 0,21 × (380-47) = 70 mmHg."},
+
+  {q:"Bóng khí lọt vào mẫu máu ĐM: ảnh hưởng PaO2 và PaCO2?",
+   c:"Nam 28 tuổi tai nạn xe, lấy máu khí máu ĐM, bác sĩ để bóng khí vào lòng mạch.",
+   o:["Cả 2 PaO2 và PaCO2 cao hơn giá trị thực","Cả 2 PaO2 và PaCO2 thấp hơn giá trị thực","PaO2 cao hơn và PaCO2 thấp hơn giá trị thực","PaO2 thấp hơn và PaCO2 cao hơn giá trị thực","PaO2 và PaCO2 phản ánh chính xác"],a:2,
+   e:"Không khí (PO2~159, PCO2~0,3): O2 từ bóng khí khuếch tán vào máu → PaO2 đo được tăng giả tạo. CO2 từ máu khuếch tán vào bóng khí → PaCO2 đo được giảm giả tạo."},
+
+  {q:"Nữ 68 tuổi xơ phổi: giá trị chức năng phổi nào phù hợp?",
+   c:"Nữ 68 tuổi bị xơ phổi, rất khó thở khi vận động. Kiểm tra chức năng phổi.",
+   o:["Giảm khả năng khuếch tán (DLCO) của phổi","Tăng thể tích khí cặn","Giảm FEV1","Độ giãn nở phổi tăng","Tăng sức đề kháng đường thở"],a:0,
+   e:"Xơ phổi (hạn chế): màng hô hấp dày → DLCO giảm đặc trưng. VC, TLC, RV giảm (hạn chế). FEV1/FVC bình thường/tăng. Compliance GIẢM (phổi cứng). RV tăng gặp ở COPD, không phải xơ phổi."},
+
+  {q:"Nữ 34 tuổi thuyên tắc mạch phổi: điều gì xảy ra khi máu bị tắc hoàn toàn?",
+   c:"Nữ 34 tuổi dùng thuốc tránh thai 9 năm. X-quang khiếm khuyết tưới máu thùy dưới trái.",
+   o:["Tỉ lệ các phế nang bằng không","PO2 phế nang bằng với khí hít vào","PO2 phế nang bằng với PO2 tĩnh mạch hỗn hợp","Gia tăng shunt trong phổi","Giảm khoảng chết phế nang"],a:1,
+   e:"Tắc hoàn toàn máu → V/Q=∞ (khoảng chết). Không trao đổi khí → khí phế nang cân bằng với khí hít vào (PO2 ≈ PIO2). Đây là TĂNG khoảng chết (không phải shunt). Shunt ngược lại: có máu không có thông khí."},
+
+  {q:"Tính khoảng chết sinh lý: VT=600mL, PaCO2=40, PECO2=28 mmHg",
+   c:"BN 150-lb chuẩn bị phẫu thuật bụng. VT=600mL, f=12/phút, PaO2=90, PaCO2=40, PECO2=28 mmHg.",
+   o:["0.3 mL","150 mL","180 mL","420 mL","7200 mL"],a:2,
+   e:"Phương trình Bohr: VD = VT × (PaCO2-PECO2)/PaCO2 = 600 × (40-28)/40 = 600 × 0,3 = 180 mL."},
+
+  {q:"Tràn khí màng phổi 55% phổi trái: thay đổi chức năng nào xảy ra?",
+   c:"Thanh niên 20 tuổi 6'3\", đau bả vai trái, khó thở. X-ray: tràn khí màng phổi 55% phổi trái do vỡ bóng khí.",
+   o:["Thành ngực bên bị ảnh hưởng lùi vào trong","Áp lực khoang màng phổi bằng với áp suất khí quyển","Khí quản lệch xa phổi bị tác động","Có hiện tượng căng phổi của phổi bị tác động","Tỉ lệ bên bị tác động tăng trên bình thường"],a:1,
+   e:"Tràn khí: khí vào khoang màng phổi → áp suất = khí quyển (mất áp âm) → phổi xẹp. Thành ngực bật ra ngoài (không vào trong). Khí quản lệch xa phổi bị tổn thương (về phía đối diện)."},
+
+  {q:"Cán bộ rối loạn hạn chế: tại sao PaO2 giảm khi gắng sức?",
+   c:"Cán bộ rối loạn thông khí hạn chế. PO2 bình thường khi nghỉ, thiếu O2 khi gắng sức.",
+   o:["Chênh lệch áp suất giảm do O2 khuếch tán trong vận động","Diện tích bề mặt giảm khi vận động","Tăng liên kết Hb-O2 → O2 vận chuyển nhiều hơn dạng HbO2","Tăng hấp thu O2 từ máu bởi cơ xương","Suy giảm khuếch tán cơ bản cùng giảm thời gian lưu máu khi vận động mạnh"],a:4,
+   e:"Xơ phổi: khuếch tán giảm cơ bản. Gắng sức → lưu lượng tim tăng → RBC qua mao mạch nhanh hơn (thời gian tiếp xúc giảm từ 0,75s → 0,25s) → không đủ thời gian cân bằng O2 → PaO2 giảm."},
+
+  {q:"Nữ 40 tuổi hen suyễn nặng, đặt NKQ, FIO2=40%, f=15, VT=500mL. Thông khí phế nang gần đúng?",
+   c:"Nữ 40 tuổi hen suyễn, tăng CO2 máu. Đặt NKQ, FIO2=40%, 15 nhịp/phút, VT=500mL. Cân nặng 125 lb ≈ 56,7 kg.",
+   o:["375 mL/min","3500 mL/min","5250 mL/min","5625 mL/min","7500 mL/min"],a:3,
+   e:"VD ≈ 2 mL/kg × 56,7 kg ≈ 113,4 mL ≈ 125 mL. VA = (VT-VD) × f = (500-125) × 15 = 375 × 15 = 5625 mL/phút. Đáp án D (5625 mL/min)."},
+
+  {q:"Thanh niên 26 tuổi marathon vượt ngưỡng yếm khí: chỉ số nào tăng?",
+   c:"Thanh niên 26 tuổi chạy vượt ngưỡng yếm khí.",
+   o:["Thông khí phế nang","pH động mạch","PaCO2","Huyết tương","Chất cảm thụ hóa học trung tâm"],a:0,
+   e:"Vượt ngưỡng yếm khí: lactate tăng → nhiễm toan chuyển hóa → kích thích thêm tăng thông khí phế nang. pH GIẢM (không tăng). PaCO2 GIẢM (thải nhiều hơn). VA tăng để bù trừ."},
+
+  {q:"Sinh viên y khoa lo lắng tăng thông khí, VCO2 không đổi: chỉ số nào giảm?",
+   c:"Sinh viên y khoa lo lắng, tăng tốc độ thông khí phế nang, tốc độ tạo CO2 không đổi.",
+   o:["pH","PaO2","PaCO2","HCO3 huyết tương","Chênh lệch PO2 phế nang-động mạch"],a:2,
+   e:"Tăng thông khí (VCO2 không đổi) → thải CO2 nhiều → PaCO2 GIẢM. pH TĂNG (kiềm hô hấp). PaO2 tăng. HCO3 bắt đầu giảm sau vài giờ (bù thận). Gradient A-a bình thường ở phổi lành."},
+
+  {q:"Nam 36 tuổi AIDS suy hô hấp: PAO2 xấp xỉ bao nhiêu? (FIO2=1, PaCO2=36, PB=757, R=0,8)",
+   c:"Nam 36 tuổi AIDS, suy hô hấp nặng. Máy thở: 16/phút, VT=600mL, FIO2=1. PaO2=350, PaCO2=36, pH=7,32. PB=757 mmHg, R=0,8.",
+   o:["105 mm Hg","355 mm Hg","576 mm Hg","665 mm Hg","712 mm Hg"],a:3,
+   e:"PAO2 = FIO2×(PB-PH2O) - PaCO2/R = 1×(757-47) - 36/0,8 = 710 - 45 = 665 mmHg. Gradient A-a = 665-350 = 315 mmHg (rất cao, phù hợp viêm phổi nặng/ARDS)."},
+
+  {q:"Nữ 58 tuổi cơn hen cấp: điều nào xảy ra?",o:["Dòng chảy khí quản và đường hô hấp trên tăng","Chênh áp cho luồng không khí tăng lên","Kháng trở với luồng không khí giảm","Kháng trở tăng tuyến tính với sụt giảm bán kính đường thở","Chỉ số Reynolds giảm"],a:1,
+   e:"Hen cấp: co thắt phế quản → bán kính đường thở giảm → kháng trở tăng (tỷ lệ 1/r⁴) → cần chênh áp lớn hơn. Kháng trở tăng lũy thừa (không tuyến tính). Dòng chảy rối → Reynolds TĂNG."},
+
+  {q:"Nữ 68 tuổi hậu phẫu, thở 100% O2: PaO2=95, SaO2=95%. Phản ứng cho thấy bệnh nhân có:",
+   c:"Nữ 68 tuổi sau phẫu thuật, sốt, thiếu O2. Thở 100% O2. PaO2=95 mmHg, PaCO2=33, pH=7,46, HCO3=22, Hb=15g%, SaO2=95%.",
+   o:["Giảm thông khí phế nang","Suy giảm khuếch tán","Mất cân bằng thông khí-tưới máu","Có shunt phải-trái","Ngộ độc khí CO"],a:3,
+   e:"Thở 100% O2 bình thường → PaO2 ~600 mmHg. PaO2=95 mmHg khi FIO2=1 là cực kỳ thấp → shunt thật (P-T). Máu không qua phổi → 100% O2 không giúp được. SaO2=95% cũng thấp bất thường khi FIO2=1."},
+
+  {q:"Tính PVR: PAP=35, CO=4 L/phút, LAP=15, RAP=10 mmHg",
+   c:"Nam 67 tuổi ứng cử viên ghép tim. Thông tim: PAP=35 mmHg, CO=4 L/phút, LAP=15, RAP=10 mmHg.",
+   o:["0.16 L/min/mm Hg","0.2 L/min/mm Hg","5 L/min/mm Hg","6.25 L/min/mm Hg"],a:2,
+   e:"PVR = (PAP - LAP) / CO = (35-15)/4 = 20/4 = 5 Wood units = 5 L/min/mmHg. (Đáp án C). Bình thường PVR = 1-3 Wood units → bệnh nhân có tăng áp phổi nhẹ."},
+
+  {q:"Nữ 36 tuổi hôn mê: PaO2 bình thường nhưng SaO2 thấp. Phù hợp với?",o:["Thiếu máu","Ngộ độc khí CO","Giảm thông khí","Chỉ số thấp","Shunt phải-trái"],a:1,
+   e:"PaO2 bình thường nhưng SaO2 thấp → CO gắn Hb (ái lực 240× O2) tạo HbCO → Hb không gắn được O2. PaO2 (O2 hòa tan) không đổi, nhưng SaO2 (bão hòa thực) thấp. Đặc trưng ngộ độc CO."},
+
+  {q:"Trẻ sinh non 28 tuần: giá trị nào thấp hơn so với trẻ đủ tháng?",
+   c:"Siêu âm Doppler màu trên trẻ sơ sinh đủ tháng và trẻ sinh non 28 tuần.",
+   o:["Lưu lượng máu ĐM phổi qua ống động mạch","Áp lực động mạch phổi","Dòng máu phổi","Áp lực thủy tĩnh mao mạch phổi","Sức cản của mạch phổi"],a:1,
+   e:"Trẻ đủ tháng khi sinh: phổi nở, O2 tăng → giãn mạch phổi → PAP GIẢM nhanh. Trẻ non 28 tuần: sức cản mạch phổi cao, PAP CAO (chưa giảm). Vậy PAP thấp hơn ở trẻ đủ tháng."},
+
+  {q:"Nam 62 tuổi CHF, phù phổi. Nguyên nhân chính?",
+   c:"Nam 62 tuổi CHF tiến triển, khó thở nằm. X-ray tim to, đường Kerley B.",
+   o:["Tính thấm mao mạch phổi giảm","Áp lực keo mô kẽ phổi giảm","Áp lực thủy tĩnh mao mạch phổi tăng","Áp lực keo mao mạch phổi tăng","Áp lực thủy tĩnh mô kẽ phổi tăng"],a:2,
+   e:"CHF: thất trái suy → áp lực nhĩ trái tăng → PCWP > 18-20 mmHg → áp lực thủy tĩnh mao mạch phổi tăng → dịch thoát vào mô kẽ và phế nang → phù phổi áp lực (cardiogenic)."},
+
+  {q:"Nữ 35 tuổi tiểu đường thai kỳ, mổ lấy thai 30 tuần, dùng betamethasone. Mục đích?",
+   c:"Nữ 35 tuổi tiểu đường thai kỳ, tiền sản giật, mổ lấy thai 30 tuần. Dùng 2 liều betamethasone 12mg.",
+   o:["Tăng lưu lượng máu tâm nhĩ phải → trái qua lỗ ovale","Tăng lưu lượng máu đến phổi thai nhi","Tăng PO2 thai","Chuyển đường cong phân ly HbO2 bào thai sang phải","Tăng tỷ lệ lecithin/sphingomyelin trong nước ối"],a:4,
+   e:"Betamethasone (corticosteroid) kích thích tế bào type II phế nang sản xuất surfactant → tăng tỷ lệ L/S trong nước ối (từ <2:1 lên >2:1) → phổi trưởng thành hơn → giảm nguy cơ NRDS."},
+
+  {q:"Nam 68 tuổi ghép tim: từ dữ liệu Swan-Ganz, điều gì rút ra?",
+   c:"Lần này: PAP=35, CO=3 L/phút, LAP=20, PCWP=25 mmHg. Lần trước: LAP=15, CO=4 L/phút.",
+   o:["Co bóp tim thấp hơn lần nhập viện trước","Thể tích TT trái cuối tâm trương thấp hơn lần trước","Hấp thụ dịch vào mao mạch phổi tăng","Áp lực thủy tĩnh mao mạch phổi thấp hơn bình thường","Sức cản mạch phổi thấp hơn bình thường"],a:0,
+   e:"So sánh: CO giảm 4→3 L/phút, LAP tăng 15→20 mmHg. Preload tăng nhưng CO giảm → Frank-Starling không đủ bù → co bóp tim giảm. PCWP=25 (>18) → phù phổi. PVR = (35-20)/3 = 5 Wood units (tăng)."}
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let allQ = Q.map((q,i)=>({...q,id:i,custom:false}));
+let mode = 'quiz';
+let cur = 0;
+let answered = new Map(); // id → chosen
+let correct = 0, wrong = 0;
+let shuffled = [];
+
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function init(){
+  shuffled = shuffle(allQ.map((_,i)=>i));
+  cur=0; answered.clear(); correct=0; wrong=0;
+  updateStats(); renderQ();
+}
+
+// ─────────────────────────────────────────────
+// STATS
+// ─────────────────────────────────────────────
+function updateStats(){
+  const total = allQ.length;
+  const done = answered.size;
+  const pct = Math.round((done/total)*100);
+  document.getElementById('h-cur').textContent = Math.min(cur+1, total);
+  document.getElementById('h-tot').textContent = total;
+  document.getElementById('h-ok').textContent = correct;
+  document.getElementById('h-no').textContent = wrong;
+  document.getElementById('p-label').textContent = `Câu ${Math.min(cur+1,total)} / ${total}`;
+  document.getElementById('p-pct').textContent = pct+'%';
+  document.getElementById('p-bar').style.width = Math.max(1,pct)+'%';
+}
+
+// ─────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────
+function switchTab(t){
+  mode = t;
+  ['quiz','review','add'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+  });
+  document.getElementById('progress-section').style.display = t==='add'?'none':'block';
+  document.getElementById('quiz-section').style.display = t==='add'?'none':'block';
+  document.getElementById('add-section').style.display = t==='add'?'block':'none';
+  if(t==='add') renderAdd();
+  else if(t==='review') renderQ(true);
+  else renderQ(false);
+}
+
+// ─────────────────────────────────────────────
+// RENDER QUESTION
+// ─────────────────────────────────────────────
+function renderQ(review=false){
+  const sec = document.getElementById('quiz-section');
+  if(cur >= allQ.length){ renderResult(); return; }
+  const idx = review ? cur : shuffled[cur];
+  const q = allQ[idx];
+  const isAnswered = answered.has(idx);
+  const chosen = answered.get(idx);
+  const opts = q.o || q.opts;
+
+  let html = `<div class="q-card">
+    <div class="q-meta">
+      <span class="q-num">Câu ${cur+1}</span>`;
+  if(q.custom) html += `<span class="q-new-badge">✨ Mới thêm</span>`;
+  html += `</div>`;
+
+  if(q.c || q.context){
+    html += `<div class="q-context">${q.c||q.context}</div>`;
+  }
+  html += `<div class="q-text">${q.q}</div><div class="options">`;
+  opts.forEach((o,i)=>{
+    const lbl = String.fromCharCode(65+i);
+    let cls = 'opt';
+    if(isAnswered||review){
+      if(i===q.a) cls+=' correct';
+      else if(!review && i===chosen && i!==q.a) cls+=' wrong';
+      else if(!review && i!==chosen && i!==q.a) cls+=' ';
+    }
+    html+=`<button class="${cls}" onclick="answer(${idx},${i})" ${isAnswered||review?'disabled':''}><span class="opt-key">${lbl}</span><span>${o}</span></button>`;
+  });
+  html += `</div>`;
+
+  if(isAnswered||review){
+    html += `<div class="explain"><div class="explain-title">💡 Giải thích</div>${q.e||q.exp||''}</div>`;
+  }
+  html += `</div><div class="nav-row">`;
+  if(cur>0) html+=`<button class="btn" onclick="go(-1)">← Trước</button>`;
+  if(isAnswered||review) html+=`<button class="btn primary" onclick="go(1)">Tiếp theo →</button>`;
+  if(!isAnswered&&!review) html+=`<button class="btn ghost skip-spacer" onclick="go(1)">Bỏ qua</button>`;
+  html+=`</div>`;
+  sec.innerHTML = html;
+}
+
+function answer(idx, chosen){
+  if(answered.has(idx)) return;
+  answered.set(idx, chosen);
+  const q = allQ[idx];
+  if(chosen===q.a) correct++; else wrong++;
+  updateStats();
+  renderQ(mode==='review');
+}
+
+function go(dir){
+  cur = Math.max(0, Math.min(allQ.length, cur+dir));
+  updateStats();
+  renderQ(mode==='review');
+}
+
+// ─────────────────────────────────────────────
+// RESULT
+// ─────────────────────────────────────────────
+function renderResult(){
+  const total = correct+wrong;
+  const pct = total?Math.round((correct/total)*100):0;
+  const emoji = pct>=80?'🏆':pct>=60?'👍':'💪';
+  document.getElementById('quiz-section').innerHTML = `
+    <div class="result-card">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score">${pct}%</div>
+      <div class="result-label">Kết quả làm bài</div>
+      <div class="result-grid">
+        <div class="rstat"><div class="rstat-num g">${correct}</div><div class="rstat-lbl">Đúng</div></div>
+        <div class="rstat"><div class="rstat-num r">${wrong}</div><div class="rstat-lbl">Sai</div></div>
+        <div class="rstat"><div class="rstat-num b">${allQ.length-total}</div><div class="rstat-lbl">Bỏ qua</div></div>
+      </div>
+      <button class="btn primary" onclick="restart()">🔄 Làm lại</button>
+    </div>`;
+}
+
+function restart(){
+  shuffled = shuffle(allQ.map((_,i)=>i));
+  cur=0; answered.clear(); correct=0; wrong=0;
+  updateStats(); renderQ();
+}
+
+// ─────────────────────────────────────────────
+// ADD FORM
+// ─────────────────────────────────────────────
+function renderAdd(){
+  const customQs = allQ.filter(q=>q.custom);
+  document.getElementById('add-section').innerHTML = `
+  <div class="add-wrap">
+    <div class="add-card">
+      <div class="add-title">✏️ Thêm câu hỏi mới</div>
+      <div class="form-group">
+        <label class="form-label">Câu hỏi *</label>
+        <textarea class="form-textarea" id="nq" placeholder="Nhập nội dung câu hỏi..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tình huống lâm sàng (tùy chọn)</label>
+        <textarea class="form-textarea" id="nc" style="min-height:60px" placeholder="Mô tả bệnh nhân, bối cảnh..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Các đáp án * (chọn đáp án đúng)</label>
+        ${[0,1,2,3].map(i=>`
+          <div class="opt-row">
+            <span style="color:var(--muted);font-size:13px;min-width:20px">${String.fromCharCode(65+i)}.</span>
+            <input class="form-input nopt" placeholder="Đáp án ${String.fromCharCode(65+i)}..." />
+            <label class="radio-label"><input type="radio" name="ncorrect" value="${i}"> Đúng</label>
+          </div>`).join('')}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Giải thích *</label>
+        <textarea class="form-textarea" id="nexp" placeholder="Giải thích tại sao đáp án đúng..."></textarea>
+      </div>
+      <button class="btn primary" onclick="addQ()">✓ Thêm câu hỏi</button>
+      <div id="add-msg"></div>
+    </div>
+
+    <div class="custom-list">
+      <div class="custom-list-header">
+        <span>📚 Câu hỏi đã thêm</span>
+        <span style="background:var(--surface);padding:3px 10px;border-radius:99px;border:1px solid var(--border)">${customQs.length} câu</span>
+      </div>
+      ${customQs.length===0?`<div class="empty-state">Chưa có câu hỏi nào được thêm.</div>`
+        :customQs.map((q,i)=>`
+          <div class="custom-item">
+            <span style="color:var(--muted);font-size:12px">${i+1}.</span>
+            <span class="custom-item-text">${q.q}</span>
+            <button class="del-btn" onclick="delQ(${q.id})" title="Xóa">🗑</button>
+          </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function addQ(){
+  const q = document.getElementById('nq').value.trim();
+  const c = document.getElementById('nc').value.trim();
+  const opts = [...document.querySelectorAll('.nopt')].map(x=>x.value.trim()).filter(v=>v);
+  const ans = document.querySelector('input[name=ncorrect]:checked');
+  const exp = document.getElementById('nexp').value.trim();
+  const msgEl = document.getElementById('add-msg');
+
+  if(!q){msgEl.innerHTML='<div class="form-msg error">⚠ Vui lòng nhập câu hỏi.</div>';return;}
+  if(opts.length<2){msgEl.innerHTML='<div class="form-msg error">⚠ Cần ít nhất 2 đáp án.</div>';return;}
+  if(!ans){msgEl.innerHTML='<div class="form-msg error">⚠ Vui lòng chọn đáp án đúng.</div>';return;}
+  if(!exp){msgEl.innerHTML='<div class="form-msg error">⚠ Vui lòng nhập giải thích.</div>';return;}
+
+  const newQ = {q,o:opts,a:parseInt(ans.value),e:exp,custom:true,id:allQ.length};
+  if(c) newQ.c = c;
+  allQ.push(newQ);
+  shuffled.push(newQ.id);
+  document.getElementById('h-tot').textContent = allQ.length;
+  msgEl.innerHTML='<div class="form-msg success">✓ Đã thêm câu hỏi thành công!</div>';
+  setTimeout(()=>renderAdd(), 1200);
+}
+
+function delQ(id){
+  allQ = allQ.filter(q=>q.id!==id);
+  shuffled = shuffled.filter(i=>i!==id);
+  document.getElementById('h-tot').textContent = allQ.length;
+  renderAdd();
+}
+
+// ─────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
